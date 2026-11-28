@@ -38,4 +38,7 @@ public class Professor extends Usuario {
         super.exibirDados();
         System.out.println("Departamento: " + departamento);
     }
+    public static int consultarLimite() {
+        return limiteEmprestimos;
+    }
 }

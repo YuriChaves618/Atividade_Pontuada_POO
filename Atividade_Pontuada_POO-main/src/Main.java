@@ -207,10 +207,112 @@ public class Main {
                 case 12:
                     break;
                 case 13:
+                    int tipoUsuario;
+                    int opcaoLimite;
+
+                    System.out.println("Limites de empréstimo");
+                    System.out.println("1 - Estudante");
+                    System.out.println("2 - Professor");
+                    System.out.print("Selecione o tipo de usuário: ");
+                    try {
+                        tipoUsuario = scan.nextInt();
+                        scan.nextLine();
+                    } catch (InputMismatchException e) {
+                        System.out.println("digite a opcao correta!");
+                        scan.nextLine();
+                        break;
+                    }
+
+                    if (tipoUsuario != 1 && tipoUsuario != 2) {
+                        System.out.println("tipo de usuário inválido!");
+                        break;
+                    }
+
+                    System.out.println("1 - Consultar limite");
+                    System.out.println("2 - Alterar limite");
+                    System.out.print("Escolha uma opção: ");
+                    try {
+                        opcaoLimite = scan.nextInt();
+                        scan.nextLine();
+                    } catch (InputMismatchException e) {
+                        System.out.println("digite uma das opcoes!");
+                        scan.nextLine();
+                        break;
+                    }
+
+                    if (opcaoLimite == 1) {
+                        if (tipoUsuario == 1) {
+                            System.out.println("Limite atual dos estudantes: " + Estudante.consultarLimite());
+                        } else {
+                            System.out.println("Limite atual dos professores: " + Professor.consultarLimite());
+                        }
+                    } else if (opcaoLimite == 2) {
+                        int novoLimite;
+
+                        System.out.print("Informe o novo limite: ");
+                        try {
+                            novoLimite = scan.nextInt();
+                            scan.nextLine();
+                        } catch (InputMismatchException e) {
+                            System.out.println("digite uma das opcoes!");
+                            scan.nextLine();
+                            break;
+                        }
+
+                        try {
+                            if (tipoUsuario == 1) {
+                                Estudante.alterarLimiteEmprestimos(novoLimite);
+                            } else {
+                                Professor.alterarLimiteEmprestimos(novoLimite);
+                            }
+                            System.out.println("Limite alterado com sucesso!");
+                        } catch (IllegalArgumentException e) {
+                            System.out.println("nao foi possivel" + e.getMessage());
+                        }
+                    } else {
+                        System.out.println(" opção inválida!");
+                    }
+
                     break;
                 case 14:
+                    System.out.print("Informe o código do equipamento: ");
+                    String codigoConsulta = scan.nextLine();
+
+                    Equipamentos equipamento = centro.localizarEquipamentos(codigoConsulta);
+
+                    if (equipamento == null) {
+                        System.out.println("equipamento nao localizado: " + codigoConsulta);
+                    } else {
+                        System.out.println("Dados do equipamento");
+                        System.out.println("Codigo de patrimonio: " + equipamento.getCodigoPatrimonio());
+                        System.out.println("Nome: " + equipamento.getNome());
+                        System.out.println("Marca: " + equipamento.getMarca());
+                        System.out.println("Modelo: " + equipamento.getModelo());
+                        System.out.println("Situacao: " + equipamento.getSituacao());
+                    }
                     break;
                 case 15:
+                    int matriculaConsulta;
+                    System.out.print("por favor informe a matricula do usuario: ");
+                    try {
+                        matriculaConsulta = scan.nextInt();
+                        scan.nextLine();
+                    } catch (InputMismatchException e) {
+                        System.out.println(" digite a matricula valida!");
+                        scan.nextLine();
+                        break;
+                    }
+
+                    Usuario usuario = centro.localizarUsuarios(matriculaConsulta);
+
+                    if (usuario == null) {
+                        System.out.println("usuário não localizado: " + matriculaConsulta);
+                    } else {
+                        System.out.println("Dados do usuário ");
+                        usuario.exibirDados();
+                        System.out.println("Empréstimos em aberto: " + centro.consultarEmprestimosEmAberto(matriculaConsulta));
+                    }
+
                     break;
                 case 0:
                     System.out.println("Sistema encerrado.");

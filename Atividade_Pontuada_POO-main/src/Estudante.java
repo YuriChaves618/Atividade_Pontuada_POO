@@ -17,4 +17,7 @@ public class Estudante extends Usuario{
             }
             limiteEmprestimos = novoLimite;
         }
+    public static int consultarLimite() {
+        return limiteEmprestimos;
+    }
 }
