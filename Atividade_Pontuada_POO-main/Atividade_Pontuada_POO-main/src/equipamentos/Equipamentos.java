@@ -1,3 +1,5 @@
+package equipamentos;
+
 public abstract class Equipamentos {
 
     private final String codigoPatrimonio;

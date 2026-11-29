@@ -1,3 +1,5 @@
+package bateria;
+
 public interface Carregamento {
 
     double consultarCarga();

@@ -1,11 +1,13 @@
+package equipamentos;
+
 public class Projetor extends Equipamentos {
     private static int prazoEmprestimo = 2;
 
     private boolean caboHdmi;
 
-    public Projetor(String codigoPatrimonio, String nome, String marca, String modelo) {
+    public Projetor(String codigoPatrimonio, String nome, String marca, String modelo, boolean caboHdmi) {
         super(codigoPatrimonio, nome, marca, modelo);
-        caboHdmi = true;
+        this.caboHdmi = caboHdmi;
     }
 
     public boolean statusCaboHdmi() {

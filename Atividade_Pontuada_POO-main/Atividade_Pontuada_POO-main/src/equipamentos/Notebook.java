@@ -1,36 +1,27 @@
-public class CameraDigital extends Equipamentos implements Carregamento{
-    private static int prazoEmprestimo = 3;
+package equipamentos;
 
-    private static final int taxa = 3;
-    private static final double cargaMinima = 60;
+import bateria.Carregamento;
 
+public class Notebook extends Equipamentos implements Carregamento {
+
+    private static int prazoEmprestimo = 7;
+
+    private static final int taxa = 1;
+    private static final double cargaMinima = 40;
     private double carga;
-    private boolean cartaoMemoria;
 
-
-    public CameraDigital(String codigoPatrimonio, String nome, String marca, String modelo,
-                         double carga, boolean cartaMemoria) {
+    public Notebook(String codigoPatrimonio, String nome, String marca, String modelo, double cargaInicial) {
         super(codigoPatrimonio, nome, marca, modelo);
-        if (carga < 0 || carga > 100) {
+        if (cargaInicial < 0 || cargaInicial > 100) {
             throw new IllegalArgumentException("O percentual de carga deve estar entre 0% e 100%!");
         }
-        this.carga = carga;
-        this.cartaoMemoria = cartaMemoria;
-    }
-
-    public boolean statusCartaoMemoria() {
-        return cartaoMemoria;
-    }
-
-    public void setCartaoMemoria(boolean cartaoMemoria) {
-        this.cartaoMemoria = cartaoMemoria;
+        carga = cargaInicial;
     }
 
     @Override
     public double consultarCarga() {
         return carga;
     }
-
     @Override
     public void atualizarCargaPorTempo(int minutos) {
         if (minutos <= 0) {
@@ -45,7 +36,6 @@ public class CameraDigital extends Equipamentos implements Carregamento{
             }
         }
     }
-
     @Override
     public void atualizarCargaPorPercentual(double percentual) {
         if (percentual < 0 || percentual > 100) {
@@ -53,10 +43,9 @@ public class CameraDigital extends Equipamentos implements Carregamento{
         }
         carga = percentual;
     }
-
-    @Override
+     @Override
     public int calcularTempoMinimoCarregamento() {
-        double falta = 100 - carga;
+     double falta = 100 - carga;
         if (falta <= 0) {
             return 0;
         } else {
@@ -64,15 +53,18 @@ public class CameraDigital extends Equipamentos implements Carregamento{
             return intervalos * 2;
         }
     }
-
     @Override
     public boolean verificarCondicoesEmprestimoManutencao() {
-        return carga >= cargaMinima && cartaoMemoria;
+        if (carga >= cargaMinima) {
+            return true;
+        } else {
+            return false;
+        }
     }
-
     @Override
     public int consultarPrazoEmprestimo() {
         return prazoEmprestimo;
+
     }
 
     public static void alterarPrazoEmprestimo(int novoPrazo) {
@@ -86,6 +78,4 @@ public class CameraDigital extends Equipamentos implements Carregamento{
     public static int consultarPrazoPadrao() {
         return prazoEmprestimo;
     }
-
 }
-

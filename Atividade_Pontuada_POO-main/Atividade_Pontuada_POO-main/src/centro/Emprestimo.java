@@ -1,3 +1,8 @@
+package centro;
+
+import equipamentos.Equipamentos;
+import usuarios.Usuario;
+
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 

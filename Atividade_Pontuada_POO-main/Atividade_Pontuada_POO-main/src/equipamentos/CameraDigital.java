@@ -1,23 +1,40 @@
-public class Notebook extends Equipamentos implements Carregamento {
+package equipamentos;
 
-    private static int prazoEmprestimo = 7;
+import bateria.Carregamento;
 
-    private static final int taxa = 1;
-    private static final double cargaMinima = 40;
+public class CameraDigital extends Equipamentos implements Carregamento{
+    private static int prazoEmprestimo = 3;
+
+    private static final int taxa = 3;
+    private static final double cargaMinima = 60;
+
     private double carga;
+    private boolean cartaoMemoria;
 
-    public Notebook(String codigoPatrimonio, String nome, String marca, String modelo, double cargaInicial) {
+
+    public CameraDigital(String codigoPatrimonio, String nome, String marca, String modelo,
+                         double carga, boolean cartaMemoria) {
         super(codigoPatrimonio, nome, marca, modelo);
-        if (cargaInicial < 0 || cargaInicial > 100) {
+        if (carga < 0 || carga > 100) {
             throw new IllegalArgumentException("O percentual de carga deve estar entre 0% e 100%!");
         }
-        carga = cargaInicial;
+        this.carga = carga;
+        this.cartaoMemoria = cartaMemoria;
+    }
+
+    public boolean statusCartaoMemoria() {
+        return cartaoMemoria;
+    }
+
+    public void setCartaoMemoria(boolean cartaoMemoria) {
+        this.cartaoMemoria = cartaoMemoria;
     }
 
     @Override
     public double consultarCarga() {
         return carga;
     }
+
     @Override
     public void atualizarCargaPorTempo(int minutos) {
         if (minutos <= 0) {
@@ -32,6 +49,7 @@ public class Notebook extends Equipamentos implements Carregamento {
             }
         }
     }
+
     @Override
     public void atualizarCargaPorPercentual(double percentual) {
         if (percentual < 0 || percentual > 100) {
@@ -39,9 +57,10 @@ public class Notebook extends Equipamentos implements Carregamento {
         }
         carga = percentual;
     }
-     @Override
+
+    @Override
     public int calcularTempoMinimoCarregamento() {
-     double falta = 100 - carga;
+        double falta = 100 - carga;
         if (falta <= 0) {
             return 0;
         } else {
@@ -49,18 +68,15 @@ public class Notebook extends Equipamentos implements Carregamento {
             return intervalos * 2;
         }
     }
+
     @Override
     public boolean verificarCondicoesEmprestimoManutencao() {
-        if (carga >= cargaMinima) {
-            return true;
-        } else {
-            return false;
-        }
+        return carga >= cargaMinima && cartaoMemoria;
     }
+
     @Override
     public int consultarPrazoEmprestimo() {
         return prazoEmprestimo;
-
     }
 
     public static void alterarPrazoEmprestimo(int novoPrazo) {
@@ -74,6 +90,4 @@ public class Notebook extends Equipamentos implements Carregamento {
     public static int consultarPrazoPadrao() {
         return prazoEmprestimo;
     }
-   
-    
 }

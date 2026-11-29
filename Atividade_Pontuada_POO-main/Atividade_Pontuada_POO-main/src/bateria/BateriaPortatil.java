@@ -1,3 +1,5 @@
+package bateria;
+
 public class BateriaPortatil implements Carregamento{
     private final String codigo;
     private double cargaAtual;

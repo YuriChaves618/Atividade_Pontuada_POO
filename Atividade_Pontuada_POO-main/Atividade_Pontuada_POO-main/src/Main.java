@@ -1,3 +1,14 @@
+import bateria.BateriaPortatil;
+import bateria.Carregamento;
+import centro.CentroDeRecursos;
+import centro.Emprestimo;
+import equipamentos.CameraDigital;
+import equipamentos.Equipamentos;
+import equipamentos.Notebook;
+import equipamentos.Projetor;
+import usuarios.Estudante;
+import usuarios.Professor;
+import usuarios.Usuario;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.InputMismatchException;
@@ -10,17 +21,15 @@ public class Main {
         Scanner scan = new Scanner(System.in);
         CentroDeRecursos centro = new CentroDeRecursos();
 
-        int opcao = -1,  tipo = 0, matricula = 0;
+        int opcao = -1,  tipo = 0, matricula = 0, diasAtraso = 0, opcaoConsulta = 0, matriculaEmprestimo = 0, quantidade = 0;
         double carga = 0;
         String nome = "", codigo = "", marca = "", modelo = "";
-        boolean cartao = false;
+        boolean cartao = false, cabo = true, necessitaReparo = false;
         LocalDate data = null;
         String codigoDevolucao = "", codigoManutencao = "", codigoEncerramento = "", codigoEmprestimo = "";
         Equipamentos equipamentoDevolucao = null;
         LocalDate dataDevolucao = null, dataManutencao = null;
-        boolean necessitaReparo = false;
         Double percentualDevolucao = null;
-        int diasAtraso = 0, opcaoConsulta = 0, matriculaEmprestimo = 0, quantidade = 0;
         Emprestimo emprestimoEncontrado = null;
 
         do {
@@ -122,6 +131,11 @@ public class Main {
                             }
                     }
 
+                    if (tipo == 2) {
+                        System.out.print("O cabo HDMI está disponível? (s/n): ");
+                        cabo = scan.nextLine().equalsIgnoreCase("s");
+                    }
+
                     if (tipo == 3) {
                         System.out.print("O Cartão de memória está instalado? (s/n): ");
                         cartao = scan.nextLine().equalsIgnoreCase("s");
@@ -131,7 +145,7 @@ public class Main {
                         if (tipo == 1) {
                             centro.cadastrarEquipamento(new Notebook(codigo, nome, marca, modelo, carga));
                         } else if (tipo == 2) {
-                            centro.cadastrarEquipamento(new Projetor(codigo, nome, marca, modelo));
+                            centro.cadastrarEquipamento(new Projetor(codigo, nome, marca, modelo, cabo));
                         } else {
                             centro.cadastrarEquipamento(new CameraDigital(codigo, nome, marca, modelo, carga, cartao));
                         }
@@ -153,6 +167,7 @@ public class Main {
                         } catch (InputMismatchException e) {
                             System.out.println("Erro: digite um número válido!");
                             scan.nextLine();
+                            continue;
                         }
 
 
@@ -174,6 +189,7 @@ public class Main {
                         } catch (InputMismatchException e) {
                             System.out.println("Erro: digite um número inteiro válido!");
                             scan.nextLine();
+                            continue;
                         }
 
 
@@ -186,7 +202,7 @@ public class Main {
 
                         } catch (DateTimeParseException e) {
                             System.out.println("Erro: data inválida! Use o formato aaaa-mm-dd.");
-
+                            continue;
                         }
 
 
@@ -323,11 +339,9 @@ public class Main {
                             System.out.println("Usuário: " + emprestimoEncontrado.getUsuario().getNome());
                             System.out.println("Matrícula: " + emprestimoEncontrado.getUsuario().getMatricula());
                             System.out.println("Equipamento: " + emprestimoEncontrado.getEquipamento().getNome());
-                            System.out.println("Código de patrimônio: "
-                                    + emprestimoEncontrado.getEquipamento().getCodigoPatrimonio());
+                            System.out.println("Código de patrimônio: " + emprestimoEncontrado.getEquipamento().getCodigoPatrimonio());
                             System.out.println("Data da retirada: " + emprestimoEncontrado.getDataRetirada());
-                            System.out.println("Data prevista para devolução: "
-                                    + emprestimoEncontrado.getDataPrevistaDevolucao());
+                            System.out.println("Data prevista para devolução: " + emprestimoEncontrado.getDataPrevistaDevolucao());
                         } catch (IllegalArgumentException | IllegalStateException e) {
                             System.out.println("Erro: " + e.getMessage());
                         }
@@ -369,8 +383,7 @@ public class Main {
                                 System.out.println("Carga atual: " + itemCarga.consultarCarga() + "%");
                                 break;
                             case 2:
-                                System.out.println("Tempo mínimo para atingir 100%: "
-                                        + itemCarga.calcularTempoMinimoCarregamento() + " minuto(s)");
+                                System.out.println("Tempo mínimo para atingir 100%: " + itemCarga.calcularTempoMinimoCarregamento() + " minuto(s)");
                                 break;
                             case 3:
                                 try {

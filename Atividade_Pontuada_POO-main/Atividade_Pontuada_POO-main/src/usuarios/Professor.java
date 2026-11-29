@@ -1,3 +1,5 @@
+package usuarios;
+
 public class Professor extends Usuario {
 
     private static int limiteEmprestimos = 3;

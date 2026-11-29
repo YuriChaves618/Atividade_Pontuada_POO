@@ -1,3 +1,10 @@
+package centro;
+
+import bateria.BateriaPortatil;
+import bateria.Carregamento;
+import equipamentos.Equipamentos;
+import usuarios.Usuario;
+
 import java.time.LocalDate;
 import java.util.ArrayList;
 
@@ -89,7 +96,7 @@ public class CentroDeRecursos {
             throw new IllegalArgumentException("Bateria é obrigatória!");
         }
         String codigo = bateria.getCodigo();
-        if (localizarBateriasPortateis(codigo) != null) {
+        if (localizarBateriasPortateis(codigo) != null || localizarEquipamentos(codigo) != null) {
             throw new IllegalArgumentException("Já existe um item com o código " + codigo);
         }
         bateriasPortatils.add(bateria);
