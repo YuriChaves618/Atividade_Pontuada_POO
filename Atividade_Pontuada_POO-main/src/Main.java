@@ -15,6 +15,13 @@ public class Main {
         String nome = "", codigo = "", marca = "", modelo = "";
         boolean cartao = false;
         LocalDate data = null;
+        String codigoDevolucao = "", codigoManutencao = "", codigoEncerramento = "", codigoEmprestimo = "";
+        Equipamentos equipamentoDevolucao = null;
+        LocalDate dataDevolucao = null, dataManutencao = null;
+        boolean necessitaReparo = false;
+        Double percentualDevolucao = null;
+        int diasAtraso = 0, opcaoConsulta = 0, matriculaEmprestimo = 0, quantidade = 0;
+        Emprestimo emprestimoEncontrado = null;
 
         do {
             exibirMenu();
@@ -190,13 +197,141 @@ public class Main {
                         System.out.println("Erro: " + e.getMessage());
                     }
                     break;
-                case 5:
+                    case 5:
+                    System.out.print("\nInforme o código do equipamento: ");
+                    codigoDevolucao = scan.nextLine();
+
+                    equipamentoDevolucao = centro.localizarEquipamentos(codigoDevolucao);
+                    if (equipamentoDevolucao == null) {
+                        System.out.println("Erro: equipamento não localizado: " + codigoDevolucao);
+                        break;
+                    }
+
+                    try {
+                        System.out.print("Informe a data efetiva da devolução (aaaa-mm-dd): ");
+                        dataDevolucao = LocalDate.parse(scan.nextLine());
+                    } catch (DateTimeParseException e) {
+                        System.out.println("Erro: data inválida! Use o formato aaaa-mm-dd.");
+                        break;
+                    }
+
+                    System.out.print("O equipamento precisa de reparo? (s/n): ");
+                    necessitaReparo = scan.nextLine().equalsIgnoreCase("s");
+
+                    percentualDevolucao = null;
+                    if (!(equipamentoDevolucao instanceof Projetor)) {
+                        try {
+                            System.out.print("Informe o percentual de carga observado (0 a 100): ");
+                            percentualDevolucao = scan.nextDouble();
+                            scan.nextLine();
+                        } catch (InputMismatchException e) {
+                            System.out.println("Erro: digite um número válido!");
+                            scan.nextLine();
+                            break;
+                        }
+                    }
+
+                    try {
+                        diasAtraso = centro.devolverEquipamento(codigoDevolucao, dataDevolucao,
+                                necessitaReparo, percentualDevolucao);
+                        System.out.println("Devolução registrada com sucesso!");
+                        if (diasAtraso > 0) {
+                            System.out.println("Devolução com atraso de " + diasAtraso + " dia(s).");
+                        } else {
+                            System.out.println("Devolução dentro do prazo.");
+                        }
+                    } catch (IllegalArgumentException | IllegalStateException e) {
+                        System.out.println("Erro: " + e.getMessage());
+                    }
                     break;
+
                 case 6:
+                    System.out.print("\nInforme o código do equipamento: ");
+                    codigoManutencao = scan.nextLine();
+
+                    try {
+                        System.out.print("Informe a data da retirada (aaaa-mm-dd): ");
+                        dataManutencao = LocalDate.parse(scan.nextLine());
+                    } catch (DateTimeParseException e) {
+                        System.out.println("Erro: data inválida! Use o formato aaaa-mm-dd.");
+                        break;
+                    }
+
+                    try {
+                        centro.retiradaEquipamentos(2, null, codigoManutencao, dataManutencao);
+                        System.out.println("Equipamento enviado para manutenção com sucesso!");
+                    } catch (IllegalArgumentException | IllegalStateException e) {
+                        System.out.println("Erro: " + e.getMessage());
+                    }
                     break;
+
                 case 7:
+                    System.out.print("\nInforme o código do equipamento: ");
+                    codigoEncerramento = scan.nextLine();
+
+                    try {
+                        centro.encerrarManutencao(codigoEncerramento);
+                        System.out.println("Manutenção encerrada com sucesso! O equipamento está disponível.");
+                    } catch (IllegalArgumentException | IllegalStateException e) {
+                        System.out.println("Erro: " + e.getMessage());
+                    }
                     break;
+
                 case 8:
+                    System.out.println("\n--- Consultar empréstimos ---");
+                    System.out.println("1 - Quantidade de empréstimos em aberto de um usuário");
+                    System.out.println("2 - Buscar empréstimo em aberto (usuário e equipamento)");
+                    System.out.print("Escolha uma opção: ");
+                    try {
+                        opcaoConsulta = scan.nextInt();
+                        scan.nextLine();
+                    } catch (InputMismatchException e) {
+                        System.out.println("Erro: digite um número inteiro válido!");
+                        scan.nextLine();
+                        break;
+                    }
+
+                    if (opcaoConsulta != 1 && opcaoConsulta != 2) {
+                        System.out.println("Erro: opção inválida!");
+                        break;
+                    }
+
+                    try {
+                        System.out.print("Informe a matrícula do usuário: ");
+                        matriculaEmprestimo = scan.nextInt();
+                        scan.nextLine();
+                    } catch (InputMismatchException e) {
+                        System.out.println("Erro: digite um número inteiro válido!");
+                        scan.nextLine();
+                        break;
+                    }
+
+                    if (opcaoConsulta == 1) {
+                        try {
+                            quantidade = centro.consultarEmprestimosEmAberto(matriculaEmprestimo);
+                            System.out.println("Empréstimos em aberto: " + quantidade);
+                        } catch (IllegalArgumentException | IllegalStateException e) {
+                            System.out.println("Erro: " + e.getMessage());
+                        }
+                    } else {
+                        System.out.print("Informe o código do equipamento: ");
+                        codigoEmprestimo = scan.nextLine();
+
+                        try {
+                            emprestimoEncontrado = centro.buscarEmprestimoEmAberto(matriculaEmprestimo, codigoEmprestimo);
+                            System.out.println("\n--- Empréstimo em aberto ---");
+                            System.out.println("Usuário: " + emprestimoEncontrado.getUsuario().getNome());
+                            System.out.println("Matrícula: " + emprestimoEncontrado.getUsuario().getMatricula());
+                            System.out.println("Equipamento: " + emprestimoEncontrado.getEquipamento().getNome());
+                            System.out.println("Código de patrimônio: "
+                                    + emprestimoEncontrado.getEquipamento().getCodigoPatrimonio());
+                            System.out.println("Data da retirada: " + emprestimoEncontrado.getDataRetirada());
+                            System.out.println("Data prevista para devolução: "
+                                    + emprestimoEncontrado.getDataPrevistaDevolucao());
+                        } catch (IllegalArgumentException | IllegalStateException e) {
+                            System.out.println("Erro: " + e.getMessage());
+                        }
+                    }
                     break;
                 case 9:
                     break;
